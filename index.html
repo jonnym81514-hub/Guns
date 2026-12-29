@@ -5,7 +5,7 @@
 <title>ARMS FORGE</title>
 <style>
 *{box-sizing:border-box} :root{--amber:#d9ff43;--cyan:#71d9ff;--red:#ff5b5b;--panel:#11151be8;--line:#303841}
-body{margin:0;background:#090b0e;color:#edf2f1;font-family:Arial,Helvetica,sans-serif;overflow:hidden;user-select:none}
+body{min-height:100vh;margin:0;background:#090b0e;color:#edf2f1;font-family:Arial,Helvetica,sans-serif;overflow:hidden;user-select:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #hud{position:absolute;inset:0;pointer-events:none}.topbar{height:58px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid #29313a;background:#0b0e12df}
 .brand{font-size:19px;font-weight:900;letter-spacing:3px}.brand b{color:var(--amber)}
@@ -19,7 +19,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
 #wave{position:absolute;top:70px;left:50%;transform:translateX(-50%);text-align:center;font-size:10px;color:#99a3a3;letter-spacing:3px}#wave b{display:block;color:white;font-size:18px;margin-top:4px}
 #toast{position:absolute;left:50%;top:118px;transform:translate(-50%,-10px);opacity:0;background:#11161b;border-left:3px solid var(--amber);padding:10px 16px;font-size:12px;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}
 #result{display:none;position:absolute;inset:0;background:#080a0dca;align-items:center;justify-content:center;pointer-events:auto}#result.show{display:flex}.card{width:min(420px,90vw);background:#12161b;border:1px solid #3a4348;padding:28px;text-align:center}.card h1{margin:0 0 5px;font-size:42px}.card p{color:#abb4b4}.card button{width:100%;margin-top:12px}
-@media(max-width:800px){#right{width:200px}#left{width:180px}.stats{gap:10px}.part{padding:7px 4px}.brand{font-size:15px}}
+@media(max-width:800px){#right{width:200px}#left{width:180px}.stats{gap:10px}.part{padding:7px 4px}.brand{font-size:15px}}@media(max-width:600px){.topbar{padding:0 12px}.brand{font-size:13px;letter-spacing:2px}.stats{gap:7px;font-size:9px}.stat{padding-left:5px}.stat strong{font-size:13px}#wave{top:62px;font-size:9px}#wave b{font-size:15px}#left{left:10px;top:94px;width:145px}#right{right:10px;top:94px;width:170px}.panel{padding:9px}.title{font-size:8px;letter-spacing:1px;margin-bottom:7px}.weaponname{font-size:14px}.tier{font-size:8px}.parts{gap:5px}.part{padding:6px 4px;font-size:8px}.part b{font-size:10px}#health{left:10px;bottom:82px;width:145px}.ammo{right:10px;bottom:78px}.ammo strong{font-size:32px}#bottom{bottom:12px;gap:6px}button.action{padding:10px 12px;font-size:11px}}
 </style></head>
 <body>
 <canvas id="c"></canvas><div id="hud">
@@ -63,9 +63,9 @@ ctx.fillStyle='#eaff91';bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,2,0,
 // enemies
 for(let e of enemies){e.hit=Math.max(0,e.hit-1);let a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+13){player.hp-=.18;updateHUD();if(player.hp<=0&&game){game=false;document.getElementById('rtitle').textContent='UNIT LOST';document.getElementById('rtext').textContent='Build survived '+score+' points';document.getElementById('next').textContent='REDEPLOY';document.getElementById('result').classList.add('show')}}ctx.save();ctx.translate(e.x,e.y);ctx.rotate(a);ctx.fillStyle=e.hit?'#fff':'#b33f43';ctx.beginPath();ctx.moveTo(e.r,0);ctx.lineTo(-e.r*.8,-e.r*.75);ctx.lineTo(-e.r*.5,0);ctx.lineTo(-e.r*.8,e.r*.75);ctx.closePath();ctx.fill();ctx.strokeStyle='#6a2a2d';ctx.stroke();ctx.fillStyle='#1a1012';ctx.fillRect(-4,-3,8,6);ctx.restore();}
 // player
-ctx.save();ctx.translate(player.x,player.y);let pa=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.rotate(pa);ctx.fillStyle='#d9e0dc';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.fillStyle='#343c3d';ctx.fillRect(8,-5,25,10);ctx.fillStyle=parts.barrel==='SILENCER?'#222':'#8d9a96';ctx.fillRect(30,-2,22,4);ctx.restore();
+ctx.save();ctx.translate(player.x,player.y);let pa=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.rotate(pa);ctx.fillStyle='#d9e0dc';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.fillStyle='#343c3d';ctx.fillRect(8,-5,25,10);ctx.fillStyle=parts.barrel==='SILENCER'?'#222':'#8d9a96';ctx.fillRect(30,-2,22,4);ctx.restore();
 // bullets collision
-for(let b of bullets)for(let e of enemies){if(Math.hypot(b.x-e.x,b.y-e.y)<e.r){e.hp-=28;e.hit=5;b.life=0;for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:25,c:'#ff6b68'})if(e.hp<=0){score+=100;credits+=25;updateHUD();e.dead=true}}}enemies=enemies.filter(e=>!e.dead);
+for(let b of bullets)for(let e of enemies){if(Math.hypot(b.x-e.x,b.y-e.y)<e.r){e.hp-=28;e.hit=5;b.life=0;for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:25,c:'#ff6b68'});if(e.hp<=0){score+=100;credits+=25;updateHUD();e.dead=true}}}enemies=enemies.filter(e=>!e.dead);
 if(game&&enemies.length===0){game=false;credits+=150;score+=500;updateHUD();document.getElementById('rtitle').textContent='WAVE CLEAR';document.getElementById('rtext').textContent='Sector secured · +150 credits';document.getElementById('next').textContent='NEXT WAVE';document.getElementById('result').classList.add('show')}
 requestAnimationFrame(loop)}
 function loop(t){let dt=Math.min(32,t-last);last=t;if(shotDelay>0)shotDelay-=dt;if(mouse.down)shoot();if(keys.w||keys.arrowup)player.y-=player.speed;if(keys.s||keys.arrowdown)player.y+=player.speed;if(keys.a||keys.arrowleft)player.x-=player.speed;if(keys.d||keys.arrowright)player.x+=player.speed;player.x=Math.max(20,Math.min(W-20,player.x));player.y=Math.max(70,Math.min(H-20,player.y));draw()}
