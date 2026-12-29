@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ARMS FORGE</title>
+<style>
+*{box-sizing:border-box} :root{--amber:#d9ff43;--cyan:#71d9ff;--red:#ff5b5b;--panel:#11151be8;--line:#303841}
+body{min-height:100vh;margin:0;background:#090b0e;color:#edf2f1;font-family:Arial,Helvetica,sans-serif;overflow:hidden;user-select:none}
+canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+#hud{position:absolute;inset:0;pointer-events:none}.topbar{height:58px;display:flex;align-items:center;padding:0 24px;border-bottom:1px solid #29313a;background:#0b0e12df}
+.brand{font-size:19px;font-weight:900;letter-spacing:3px}.brand b{color:var(--amber)}
+.stats{margin-left:auto;display:flex;gap:28px;font-size:11px;letter-spacing:1.5px;color:#9aa4a6}.stat{border-left:2px solid #39424a;padding-left:9px}.stat strong{display:block;color:white;font-size:16px;letter-spacing:0;margin-top:3px}
+#left{position:absolute;left:18px;top:76px;width:210px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:13px;margin-bottom:10px;backdrop-filter:blur(8px)}
+.title{font-size:10px;color:#8e999b;letter-spacing:2px;font-weight:bold;margin-bottom:10px}.weaponname{font-size:18px;font-weight:900}.tier{color:var(--amber);font-size:10px;letter-spacing:1px;margin:3px 0 10px}
+.bar{height:5px;background:#242b31;margin:5px 0 9px}.bar i{display:block;height:100%;background:var(--amber);box-shadow:0 0 8px #d9ff4380}.mods{display:flex;flex-direction:column;gap:5px}.mod{display:flex;justify-content:space-between;font-size:10px;color:#bdc6c6}.mod span:last-child{color:white}
+#right{position:absolute;right:18px;top:76px;width:230px}.parts{display:grid;grid-template-columns:1fr 1fr;gap:7px}.part{pointer-events:auto;border:1px solid #3a4247;background:#171b20;color:#dce3e1;border-radius:4px;padding:9px 6px;font-size:10px;text-align:left;cursor:pointer;transition:.15s}.part:hover,.part.active{border-color:var(--amber);background:#252d21}.part b{display:block;font-size:12px;margin-top:4px}.part em{color:var(--amber);font-style:normal}
+#bottom{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:8px;pointer-events:auto}button.action{border:1px solid #454e54;background:#15191e;color:white;padding:12px 18px;border-radius:4px;font-weight:bold;letter-spacing:1px;cursor:pointer}button.action.primary{background:var(--amber);color:#111;border-color:var(--amber)}button.action:hover{filter:brightness(1.12)}
+#health{position:absolute;left:18px;bottom:20px;width:210px}.hptext{font-size:10px;letter-spacing:2px;color:#aab3b2;margin-bottom:6px}.hbar{height:8px;background:#252a2d;border:1px solid #3b4447}.hbar i{height:100%;display:block;background:#f0f4e7}.ammo{position:absolute;right:18px;bottom:18px;text-align:right}.ammo strong{font-size:42px;font-family:Impact,Arial;font-weight:400}.ammo span{color:#9ba6a5;font-size:11px;letter-spacing:2px}
+#wave{position:absolute;top:70px;left:50%;transform:translateX(-50%);text-align:center;font-size:10px;color:#99a3a3;letter-spacing:3px}#wave b{display:block;color:white;font-size:18px;margin-top:4px}
+#toast{position:absolute;left:50%;top:118px;transform:translate(-50%,-10px);opacity:0;background:#11161b;border-left:3px solid var(--amber);padding:10px 16px;font-size:12px;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}
+#result{display:none;position:absolute;inset:0;background:#080a0dca;align-items:center;justify-content:center;pointer-events:auto}#result.show{display:flex}.card{width:min(420px,90vw);background:#12161b;border:1px solid #3a4348;padding:28px;text-align:center}.card h1{margin:0 0 5px;font-size:42px}.card p{color:#abb4b4}.card button{width:100%;margin-top:12px}
+@media(max-width:800px){#right{width:200px}#left{width:180px}.stats{gap:10px}.part{padding:7px 4px}.brand{font-size:15px}}@media(max-width:600px){.topbar{padding:0 12px}.brand{font-size:13px;letter-spacing:2px}.stats{gap:7px;font-size:9px}.stat{padding-left:5px}.stat strong{font-size:13px}#wave{top:62px;font-size:9px}#wave b{font-size:15px}#left{left:10px;top:94px;width:145px}#right{right:10px;top:94px;width:170px}.panel{padding:9px}.title{font-size:8px;letter-spacing:1px;margin-bottom:7px}.weaponname{font-size:14px}.tier{font-size:8px}.parts{gap:5px}.part{padding:6px 4px;font-size:8px}.part b{font-size:10px}#health{left:10px;bottom:82px;width:145px}.ammo{right:10px;bottom:78px}.ammo strong{font-size:32px}#bottom{bottom:12px;gap:6px}button.action{padding:10px 12px;font-size:11px}}
+</style></head>
+<body>
+<canvas id="c"></canvas><div id="hud">
+<div class="topbar"><div class="brand">ARMS <b>FORGE</b></div><div class="stats"><div class="stat">CREDITS<strong id="credits">1,250</strong></div><div class="stat">BLUEPRINTS<strong id="blueprints">04</strong></div><div class="stat">HIGH SCORE<strong id="score">000000</strong></div></div></div>
+<div id="left"><div class="panel"><div class="title">ACTIVE BUILD</div><div class="weaponname" id="wname">MK-IV // RANGER</div><div class="tier">CUSTOM ASSAULT RIFLE</div><div class="mod"><span>Damage</span><span id="dm">72</span></div><div class="bar"><i id="dmb" style="width:72%"></i></div><div class="mod"><span>Fire rate</span><span id="fr">610 RPM</span></div><div class="bar"><i id="frb" style="width:61%"></i></div><div class="mod"><span>Accuracy</span><span id="ac">85%</span></div><div class="bar"><i id="acb" style="width:85%"></i></div></div>
+<div class="panel"><div class="title">INSTALLED PARTS</div><div class="mods"><div class="mod"><span>Receiver</span><span id="mr">MK-IV</span></div><div class="mod"><span>Barrel</span><span id="mb">HARDLINE</span></div><div class="mod"><span>Stock</span><span id="ms">CARBON</span></div><div class="mod"><span>Optic</span><span id="mo">HOLO 2X</span></div></div></div></div>
+<div id="right"><div class="panel"><div class="title">WORKBENCH // SELECT PART</div><div class="parts" id="parts">
+<button class="part active" data-type="receiver" data-name="MK-IV"><b>MK-IV</b>Receiver · <em>+damage</em></button><button class="part" data-type="receiver" data-name="V12"><b>V12</b>Receiver · <em>+rate</em></button>
+<button class="part" data-type="barrel" data-name="HARDLINE"><b>HARDLINE</b>Barrel · <em>+range</em></button><button class="part" data-type="barrel" data-name="SILENCER"><b>SILENCER</b>Barrel · <em>stealth</em></button>
+<button class="part" data-type="stock" data-name="CARBON"><b>CARBON</b>Stock · <em>+accuracy</em></button><button class="part" data-type="stock" data-name="BULLPUP"><b>BULLPUP</b>Stock · <em>+mobility</em></button>
+<button class="part" data-type="optic" data-name="HOLO 2X"><b>HOLO 2X</b>Optic · <em>precision</em></button><button class="part" data-type="optic" data-name="RED DOT"><b>RED DOT</b>Optic · <em>fast aim</em></button>
+</div></div></div>
+<div id="wave">SECTOR 07<b id="waveText">WAVE 1 / 5</b></div><div id="toast">PART INSTALLED</div>
+<div id="health"><div class="hptext">INTEGRITY <span id="hpnum">100</span>%</div><div class="hbar"><i id="hpbar"></i></div></div><div class="ammo"><strong id="ammo">30</strong><br><span>AMMO // <b id="reserve">180</b></span></div>
+<div id="bottom"><button class="action" id="reload">R RELOAD</button><button class="action primary" id="deploy">DEPLOY</button></div>
+<div id="result"><div class="card"><h1 id="rtitle">WAVE CLEAR</h1><p id="rtext">Sector secured</p><button class="action primary" id="next">NEXT WAVE</button></div></div></div>
+<script>
+const c=document.getElementById('c'),ctx=c.getContext('2d');let W,H,dpr;
+function resize(){dpr=Math.min(devicePixelRatio,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}addEventListener('resize',resize);resize();
+let parts={receiver:'MK-IV',barrel:'HARDLINE',stock:'CARBON',optic:'HOLO 2X'};let credits=1250,score=0,wave=1,game=false,over=false;
+const mouse={x:W/2,y:H/2,down:false};addEventListener('mousemove',e=>{mouse.x=e.clientX;mouse.y=e.clientY});addEventListener('mousedown',()=>mouse.down=true);addEventListener('mouseup',()=>mouse.down=false);
+let player={x:W/2,y:H/2,hp:100,ammo:30,reserve:180,speed:3},bullets=[],enemies=[],particles=[];
+function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1400)}
+document.querySelectorAll('.part').forEach(b=>b.onclick=()=>{let type=b.dataset.type,name=b.dataset.name;parts[type]=name;document.getElementById('m'+type[0]).textContent=name;if(type==='receiver'){}updateStats();toast(name+' INSTALLED')});
+function updateStats(){let dm=parts.receiver==='MK-IV'?72:66,fr=parts.receiver==='MK-IV'?610:720,ac=parts.stock==='CARBON'?85:78;if(parts.optic==='RED DOT')ac+=4;let rnd=(s)=>s.toString();document.getElementById('dm').textContent=dm;document.getElementById('dmb').style.width=dm+'%';document.getElementById('fr').textContent=fr+' RPM';document.getElementById('frb').style.width=(fr/10)+'%';document.getElementById('ac').textContent=ac+'%';document.getElementById('acb').style.width=ac+'%'}
+function reload(){if(player.ammo===30||player.reserve<=0)return;let need=30-player.ammo,n=Math.min(need,player.reserve);player.ammo+=n;player.reserve-=n;updateAmmo();toast('MAGAZINE READY')}
+addEventListener('keydown',e=>{if(e.key.toLowerText==='r')reload();if(e.key==='r'||e.key==='R')reload();if(e.code==='KeyR')reload()});document.getElementById('reload').onclick=reload;
+function updateAmmo(){document.getElementById('ammo').textContent=player.ammo.toString().padStart(2,'0');document.getElementById('reserve').textContent=player.reserve}
+function spawnWave(){enemies=[];let n=5+wave*2;for(let i=0;i<n;i++){let edge=Math.floor(Math.random()*4),x,y;if(edge===0){x=-30;y=Math.random()*H}else if(edge===1){x=W+30;y=Math.random()*H}else if(edge===2){x=Math.random()*W;y=-30}else{x=Math.random()*W;y=H+30}enemies.push({x,y,r:12+Math.random()*5,hp:25+wave*8* (parts.barrel==='HARDLINE'?1.1:1),speed:.55+wave*.12,hit:0})}}
+function deploy(){if(game)return;game=true;over=false;document.getElementById('result').classList.remove('show');spawnWave();toast('DEPLOYMENT ACTIVE')}document.getElementById('deploy').onclick=deploy;document.getElementById('next').onclick=()=>{wave++;document.getElementById('waveText').textContent='WAVE '+wave+' / 5';player.hp=Math.min(100,player.hp+20);player.reserve=Math.min(180,player.reserve+30);updateHUD();deploy()};
+let keys={};addEventListener('keydown',e=>keys[e.key.toLowerCase()]=true);addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let last=0,shotDelay=0;
+function shoot(){if(!game||player.ammo<=0||shotDelay>0)return;shotDelay=parts.receiver==='MK-IV'?130:95;player.ammo--;updateAmmo();let a=Math.atan2(mouse.y-player.y,mouse.x-player.x),spread=(100-(parts.stock==='CARBON'?85:78))*Math.PI/1800;a+=(Math.random()-.5)*spread;bullets.push({x:player.x+Math.cos(a)*25,y:player.y+Math.sin(a)*25,vx:Math.cos(a)*13,vy:Math.sin(a)*13,life:60})}
+function updateHUD(){document.getElementById('hpnum').textContent=Math.ceil(player.hp);document.getElementById('hpbar').style.width=player.hp+'%';document.getElementById('score').textContent=score.toString().padStart(6,'0');document.getElementById('credits').textContent=credits.toLocaleString()}
+function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle='#0d1114';ctx.fillRect(0,0,W,H);
+ctx.strokeStyle='#1a2024';ctx.lineWidth=1;for(let x=(W%80)/2;x<W;x+=80){ctx.beginPath();ctx.moveTo(x,58);ctx.lineTo(x,H);ctx.stroke()}for(let y=(H%80)/2;y<H;y+=80){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke()}
+ctx.fillStyle='#12181c';ctx.beginPath();ctx.arc(W/2,H/2,85,0,7);ctx.fill();ctx.strokeStyle='#252d32';ctx.stroke();
+for(let i=0;i<particles.length;i++){let p=particles[i];ctx.globalAlpha=p.life/30;ctx.fillStyle=p.c||'#d9ff43';ctx.fillRect(p.x,p.y,3,3);p.x+=p.vx;p.y+=p.vy;p.life--; }ctx.globalAlpha=1;particles=particles.filter(p=>p.life>0);
+// bullets
+ctx.fillStyle='#eaff91';bullets.forEach(b=>{ctx.beginPath();ctx.arc(b.x,b.y,2,0,7);ctx.fill();b.x+=b.vx;b.y+=b.vy;b.life--});bullets=bullets.filter(b=>b.life>0);
+// enemies
+for(let e of enemies){e.hit=Math.max(0,e.hit-1);let a=Math.atan2(player.y-e.y,player.x-e.x);e.x+=Math.cos(a)*e.speed;e.y+=Math.sin(a)*e.speed;if(Math.hypot(e.x-player.x,e.y-player.y)<e.r+13){player.hp-=.18;updateHUD();if(player.hp<=0&&game){game=false;document.getElementById('rtitle').textContent='UNIT LOST';document.getElementById('rtext').textContent='Build survived '+score+' points';document.getElementById('next').textContent='REDEPLOY';document.getElementById('result').classList.add('show')}}ctx.save();ctx.translate(e.x,e.y);ctx.rotate(a);ctx.fillStyle=e.hit?'#fff':'#b33f43';ctx.beginPath();ctx.moveTo(e.r,0);ctx.lineTo(-e.r*.8,-e.r*.75);ctx.lineTo(-e.r*.5,0);ctx.lineTo(-e.r*.8,e.r*.75);ctx.closePath();ctx.fill();ctx.strokeStyle='#6a2a2d';ctx.stroke();ctx.fillStyle='#1a1012';ctx.fillRect(-4,-3,8,6);ctx.restore();}
+// player
+ctx.save();ctx.translate(player.x,player.y);let pa=Math.atan2(mouse.y-player.y,mouse.x-player.x);ctx.rotate(pa);ctx.fillStyle='#d9e0dc';ctx.beginPath();ctx.arc(0,0,13,0,7);ctx.fill();ctx.fillStyle='#343c3d';ctx.fillRect(8,-5,25,10);ctx.fillStyle=parts.barrel==='SILENCER'?'#222':'#8d9a96';ctx.fillRect(30,-2,22,4);ctx.restore();
+// bullets collision
+for(let b of bullets)for(let e of enemies){if(Math.hypot(b.x-e.x,b.y-e.y)<e.r){e.hp-=28;e.hit=5;b.life=0;for(let i=0;i<5;i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*5,vy:(Math.random()-.5)*5,life:25,c:'#ff6b68'});if(e.hp<=0){score+=100;credits+=25;updateHUD();e.dead=true}}}enemies=enemies.filter(e=>!e.dead);
+if(game&&enemies.length===0){game=false;credits+=150;score+=500;updateHUD();document.getElementById('rtitle').textContent='WAVE CLEAR';document.getElementById('rtext').textContent='Sector secured · +150 credits';document.getElementById('next').textContent='NEXT WAVE';document.getElementById('result').classList.add('show')}
+requestAnimationFrame(loop)}
+function loop(t){let dt=Math.min(32,t-last);last=t;if(shotDelay>0)shotDelay-=dt;if(mouse.down)shoot();if(keys.w||keys.arrowup)player.y-=player.speed;if(keys.s||keys.arrowdown)player.y+=player.speed;if(keys.a||keys.arrowleft)player.x-=player.speed;if(keys.d||keys.arrowright)player.x+=player.speed;player.x=Math.max(20,Math.min(W-20,player.x));player.y=Math.max(70,Math.min(H-20,player.y));draw()}
+updateStats();updateAmmo();updateHUD();requestAnimationFrame(loop);
+</script></body></html>
